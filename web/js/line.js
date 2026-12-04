@@ -23,6 +23,8 @@ const LineChart = {
     // Toggle country selection when a line is clicked
     this.el.on("plotly_click", (ev) => {
       const point = ev.points && ev.points[0];
+      // if we click on country in one plot, the shared state for all of them has to be updated
+      // this is the only interaction with this invididual plot that influences the shared state 
       if (point && point.customdata) State.toggleCountry(point.customdata);
     });
   },
@@ -35,21 +37,21 @@ const LineChart = {
       font: { family: "system-ui, 'Segoe UI', Roboto, sans-serif", size: 12, color: "#1c2430" },
       showlegend: false, // using direct labeling instead
       hovermode: "closest",
-      uirevision: "keep",
+      uirevision: "keep", //keeps user zoom and pan selection on updates
       xaxis: {
         range: [2000, 2024],
         tickmode: "linear",
-        dtick: 4,
+        dtick: 4, //linear indices every 4 years
         gridcolor: "#e6e9ee",
         zeroline: false,
       },
       yaxis: {
-        title: { text: "Carbon intensity (gCO\u2082e/kWh)", standoff: 6 },
+        title: { text: "Carbon intensity (gCO\u2082e/kWh)", standoff: 6 }, // standoff: space between axis and title
         gridcolor: "#e6e9ee",
         zeroline: false,
         rangemode: "tozero"
       },
-      annotations: annotations,
+      annotations: annotations, // these allow update to dinamically change adnotations without remaking the layout
       shapes: shapes
     };
   },
@@ -68,8 +70,8 @@ const LineChart = {
       mode: "lines",
       line: { color: "#a0aab7", width: 3, dash: "dot" },
       name: "Global Median",
-      hovertemplate: "<b>Global Median</b><br>%{x}: %{y:.0f} gCO\u2082e/kWh<extra></extra>",
-      customdata: median.map(() => null) 
+      hovertemplate: "<b>Global Median</b><br>%{x}: %{y:.0f} gCO\u2082e/kWh<extra></extra>", // extra removes the extra spot where Plotly would display the trace name
+      customdata: median.map(() => null) // we don't want to trigger any state change if the user clicks on the median line
     });
 
     // 2. Selected Countries Lines
