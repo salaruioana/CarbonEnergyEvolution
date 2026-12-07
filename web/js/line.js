@@ -1,13 +1,15 @@
-// CHART 4 - Line chart (Plotly).  Owner: [Name 2]
+// CHART 4 - Line chart (Plotly).
 //
-// Draw: Plotly.react(el, traces, layout) inside update().
-// Traces: one line per country in state.selected (rows: ctx.data.byIso.get(iso), years 2000-2024,
-//         x = year, y = ci, name = country name, direct label at the last point),
-//         plus a grey line for the median of all countries: ctx.data.medianCi
-//         (array of {year, ci}).
-// Interact: hover tooltip, zoom/pan from Plotly; a vertical marker at state.year;
-//           clicking a legend entry/line may call State.toggleCountry(iso).
-// With no selection show only the median line plus a hint ("Click countries on the map").
+//   x       year (2000-2024)
+//   y       carbon intensity (gCO2e per kWh)                row.ci
+//   lines   one per country in state.selected, coloured by its change since 2015
+//           (same scale as map + scatter), labelled at the last point;
+//           plus a grey dotted median line of all countries (ctx.data.medianCi)
+//   markers dashed vertical line at state.year, solid line at 2015 (Paris Agreement)
+//
+// Interaction: hover tooltip, zoom/pan from Plotly (uirevision keeps the zoom);
+// clicking a country line -> State.toggleCountry(iso).
+// With no selection only the median line and a hint are shown.
 const LineChart = {
   init(el, ctx) {
     this.el = el;

@@ -22,7 +22,7 @@
   // data indexes 
   // to improve performance, we create two different indexes for the 2 most used querying criterias
   // the map and the scatter plot need countries for each year
-  // the bar plot needs each countrie's history along the years
+  // the line chart needs each country's history along the years
   const byYear = new Map();   // year -> Map(iso -> row)
   const byIso = new Map();    // iso  -> rows sorted by year
   for (const row of dataset.rows) {
@@ -34,10 +34,6 @@
   // if a.year is smaller, it is placed before b
   for (const rows of byIso.values()) rows.sort((a, b) => a.year - b.year);
 
-  //const medianCi = dataset.meta.years.map((year) => ({
-  //  year,
-  //  ci: d3.median([...byYear.get(year).values()], (r) => r.ci),
-  //}));
   const medianCi = [];
 
   // for each year,  we compute the median carbon index
@@ -63,66 +59,50 @@
 
   // context handed to every chart - combines the data object with the applied "filters"
   // each plot is given the data and selection functionality applied to it
-  // this way, all graphics 
-  // function context() {
-  //   const state = State.get();
-  //   const isVisible = (iso) => state.group === "all" || data.countries[iso].group === state.group;
-  //   return {
-  //     state,
-  //     data,
-  //     colors: Colors,
-  //     isVisible,                                            // passes the group filter
-  //     isBrushed: (iso) => state.brushed === null || state.brushed.has(iso),
-  //     isSelected: (iso) => state.selected.has(iso),
-  //     rowsForYear: (year) => data.byYear.get(year),         // Map iso -> row
-  //     visibleRows: () => [...data.byYear.get(state.year).values()].filter((r) => isVisible(r.iso)),
-  //   };
-  // }
-  
-function context() {
-  // state contains the current selection in the dashboard
-  const state = State.get();
+  function context() {
+    // state contains the current selection in the dashboard
+    const state = State.get();
 
-  function isVisible(iso) {
-    // each country is visible if the filter is "all" or the country's group is the same as the selected one
-    return state.group === "all" ||
-           data.countries[iso].group === state.group;
+    function isVisible(iso) {
+      // each country is visible if the filter is "all" or the country's group is the same as the selected one
+      return state.group === "all" ||
+             data.countries[iso].group === state.group;
+    }
+
+    function isBrushed(iso) {
+      // each country is brushed if there is no brushed filter or if the country belongs to the brushed selection
+      return state.brushed === null ||
+             state.brushed.has(iso);
+    }
+
+    function isSelected(iso) {
+      return state.selected.has(iso);
+    }
+
+    function rowsForYear(year) {
+      return data.byYear.get(year);
+    }
+
+    function visibleRows() {
+      const countriesForYear = data.byYear.get(state.year);
+      const rows = Array.from(countriesForYear.values());
+
+      return rows.filter(function(row) {
+        return isVisible(row.iso);
+      });
+    }
+
+    return {
+      state: state,
+      data: data,
+      colors: Colors,
+      isVisible: isVisible,
+      isBrushed: isBrushed,
+      isSelected: isSelected,
+      rowsForYear: rowsForYear,
+      visibleRows: visibleRows
+    };
   }
-
-  function isBrushed(iso) {
-    // each country is brushed if there is no brushed filter or if the country belongs to the brushed selection
-    return state.brushed === null ||
-           state.brushed.has(iso);
-  }
-
-  function isSelected(iso) {
-    return state.selected.has(iso);
-  }
-
-  function rowsForYear(year) {
-    return data.byYear.get(year);
-  }
-
-  function visibleRows() {
-    const countriesForYear = data.byYear.get(state.year);
-    const rows = Array.from(countriesForYear.values());
-
-    return rows.filter(function(row) {
-      return isVisible(row.iso);
-    });
-  }
-
-  return {
-    state: state,
-    data: data,
-    colors: Colors,
-    isVisible: isVisible,
-    isBrushed: isBrushed,
-    isSelected: isSelected,
-    rowsForYear: rowsForYear,
-    visibleRows: visibleRows
-  };
-}
 
 
   // charts - initialization and actualization

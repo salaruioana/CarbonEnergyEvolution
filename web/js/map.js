@@ -10,17 +10,7 @@ const MapChart = {
 
     // create tooltip
     this.tooltip = d3.select("body").append("div")
-      .attr("class", "tooltip")
-      .style("position", "absolute")
-      .style("visibility", "hidden")
-      .style("background", "white")
-      .style("border", "1px solid #ccc")
-      .style("padding", "8px")
-      .style("border-radius", "4px")
-      .style("pointer-events", "none")
-      .style("font-family", "sans-serif")
-      .style("font-size", "12px")
-      .style("z-index", "1000");
+      .attr("class", "tooltip");   // styles in style.css
 
     this.svg = d3.select(el).append("svg")
       .attr("width", "100%")
@@ -92,8 +82,9 @@ const MapChart = {
       .on("mouseover", () => this.tooltip.style("visibility", "visible"))
       .on("mousemove", (e, d) => {
         const iso = d.id;
-        const s = ctx.state;
-        const row = ctx.rowsForYear(s.year)?.get(iso);
+        // use the latest context saved in update(), not the one from init (its state is stale)
+        const c = this.ctx || ctx;
+        const row = c.rowsForYear(c.state.year)?.get(iso);
         const countryName = ctx.data.countries[iso]?.name || iso;
 
         let html = `<strong>${countryName}</strong><br>`;
@@ -119,6 +110,7 @@ const MapChart = {
   },
 
   update(ctx) {
+    this.ctx = ctx;
     const s = ctx.state;
     const yearData = ctx.rowsForYear(s.year);
 

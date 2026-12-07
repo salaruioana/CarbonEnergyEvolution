@@ -41,7 +41,6 @@ const ParCoordsChart = {
 
     // Fixed domains over ALL years, so the axes do not move when the year changes.
     const rows = ctx.data.rows;
-    const pos = rows.map((r) => r.elecPc).filter((v) => v > 0);
     this.domains = {
       ci: [0, d3.max(rows, (r) => r.ci)],
       coal: [0, 100],
@@ -69,7 +68,7 @@ const ParCoordsChart = {
     this.x = d3.scalePoint().domain(this.AXES.map((a) => a.key)).range([0, w]);
     this.y = {};
     this.AXES.forEach((a) => {
-      this.y[a.key] = (a.log ? d3.scaleLog() : d3.scaleLinear())
+      this.y[a.key] = d3.scaleLinear()
         .domain(this.domains[a.key]).range([h, 0]);
     });
     this.line = d3.line().defined((d) => d[1] != null);
@@ -82,8 +81,7 @@ const ParCoordsChart = {
     const gAxes = g.append("g");
     this.AXES.forEach((a) => {
       const ax = gAxes.append("g").attr("transform", `translate(${this.x(a.key)},0)`);
-      const axis = d3.axisLeft(this.y[a.key]);
-      ax.call(a.log ? axis.ticks(4, "~s") : axis.ticks(5));
+      ax.call(d3.axisLeft(this.y[a.key]).ticks(5));
       ax.append("text").attr("y", -28).attr("text-anchor", "middle")
         .attr("fill", "#1c2430").style("font-weight", 600).text(a.title);
       ax.append("text").attr("y", -14).attr("text-anchor", "middle")
@@ -196,7 +194,6 @@ const ParCoordsChart = {
       .attr("stroke", "#1c2430").attr("stroke-width", 5.5).attr("stroke-linejoin", "round");
     groups.select("path.fill").attr("d", path).attr("fill", "none")
       .attr("stroke", colour).attr("stroke-width", 3).attr("stroke-linejoin", "round");
-    // labels sit at the right end of each line; push them apart so they never overlap
     // Labels sit at the right end of each line; push them apart so they never overlap.
     const lastAxis = this.AXES[this.AXES.length - 1].key;
     const labelY = new Map();
