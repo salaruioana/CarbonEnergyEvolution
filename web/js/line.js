@@ -1,4 +1,4 @@
-// CHART 4 - Line chart (Plotly).
+// CHART 4 - Line chart (Plotly).  Owner: Fatma Nurefsan Ates
 //
 //   x       year (2000-2024)
 //   y       carbon intensity (gCO2e per kWh)                row.ci

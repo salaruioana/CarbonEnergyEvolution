@@ -1,5 +1,14 @@
-
-// CHART 1 - Choropleth map (D3).
+// CHART 1 - Choropleth map (D3).  Owner: Fatma Nurefsan Ates
+//
+//   polygons  countries from countries.geo.json (feature.id = ISO3)
+//   colour    change in carbon intensity since 2015         row.ciChange  (same scale as scatter + parcoords)
+//             grey = country not in the dataset or value missing
+//   legend    diverging bar under the map, -300 (cleaner) .. +300 (dirtier) gCO2e/kWh
+//
+// Interaction: click a country -> State.toggleCountry(iso) (selected countries get a black
+// outline and are drawn on top); countries outside the group filter or the parallel-coordinates
+// brush fade out; hover shows a tooltip for state.year; zoom (1x-8x) and pan with the mouse,
+// "Reset zoom" button returns to the full view.
 const MapChart = {
   init(el, ctx) {
     this.el = el;
@@ -58,10 +67,18 @@ const MapChart = {
     };
 
     // zoom and pan
-    const zoom = d3.zoom()
+    this.zoom = d3.zoom()
       .scaleExtent([1, 8])
       .on("zoom", (e) => this.mapGroup.attr("transform", e.transform));
-    this.svg.call(zoom);
+    this.svg.call(this.zoom);
+
+    // button that brings the map back to the full view
+    d3.select(el).append("button")
+      .attr("type", "button")
+      .attr("class", "map-reset")
+      .attr("title", "Show the whole map")
+      .text("Reset zoom")
+      .on("click", () => this.svg.transition().duration(300).call(this.zoom.transform, d3.zoomIdentity));
 
     // geographic projection and path generator
     this.projection = d3.geoNaturalEarth1()
@@ -73,6 +90,7 @@ const MapChart = {
       .data(this.geo.features)
       .join("path")
       .attr("d", this.path)
+      .attr("vector-effect", "non-scaling-stroke")   // borders keep their width when zooming in
       .attr("cursor", "pointer")
       .on("click", (e, d) => {
         const iso = d.id;
@@ -87,7 +105,7 @@ const MapChart = {
         const row = c.rowsForYear(c.state.year)?.get(iso);
         const countryName = ctx.data.countries[iso]?.name || iso;
 
-        let html = `<strong>${countryName}</strong><br>`;
+        let html = `<strong>${countryName}</strong> (${c.state.year})<br>`;
 
         if (row) {
           if (row.ci != null) {

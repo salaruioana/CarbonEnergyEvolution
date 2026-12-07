@@ -131,6 +131,12 @@
   // controls 
   const yearInput = document.getElementById("year");
   const yearOut = document.getElementById("year-out");
+  // slider range comes from the data (meta.sliderYears), not from fixed values in the HTML
+  const sliderYears = data.meta.sliderYears;
+  yearInput.min = sliderYears[0];
+  yearInput.max = sliderYears[sliderYears.length - 1];
+  yearInput.value = State.get().year;
+  yearOut.textContent = yearInput.value;
   yearInput.addEventListener("input", () => {
     yearOut.textContent = yearInput.value;
     // + converts the string value to a number

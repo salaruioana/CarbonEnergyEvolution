@@ -143,3 +143,12 @@ button { cursor: pointer; }
   font-size: 12px;
   z-index: 1000;
 }
+
+/* "Reset zoom" button in the top-right corner of the map (created in map.js) */
+.map-reset {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 12px;
+  opacity: 0.9;
+}
