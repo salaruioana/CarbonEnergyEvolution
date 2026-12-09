@@ -69,7 +69,13 @@ const ScatterChart = {
         xref: "paper", yref: "paper", x: 0.01, y: 0.99, xanchor: "left", yanchor: "top",
         showarrow: false, text: "Bubble area = electricity generated",
         font: { size: 11, color: "#5f6b7a" },
-      }],
+      },
+      {
+        xref: "paper", yref: "paper", x: 0.01, y: 0.94, xanchor: "left", yanchor: "top",
+        showarrow: false, text: "Colour = change in carbon intensity since 2015",
+        font: { size: 11, color: "#5f6b7a" },
+      }
+    ],
     };
   },
 

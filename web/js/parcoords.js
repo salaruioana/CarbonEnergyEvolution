@@ -128,7 +128,7 @@ const ParCoordsChart = {
       .map((r) => r.iso));
   },
 
-  // ---- every state change -----------------------------------------------------------------
+  // --- every state change
   update(ctx) {
     this.ctx = ctx;
     const W = this.el.clientWidth;
@@ -155,6 +155,7 @@ const ParCoordsChart = {
 
   draw(ctx) {
     const { x, y, line } = this;
+    const plotHeight = this.H - this.MARGIN.top - this.MARGIN.bottom;
     const first = this.AXES.map((a) => a.key);
     const path = (row) => line(first.map((k) => [x(k), row[k] == null ? null : y[k](row[k])]));
     const colour = (row) => Colors.forChange(row.ciChange);
@@ -196,16 +197,52 @@ const ParCoordsChart = {
       .attr("stroke", colour).attr("stroke-width", 3).attr("stroke-linejoin", "round");
     // Labels sit at the right end of each line; push them apart so they never overlap.
     const lastAxis = this.AXES[this.AXES.length - 1].key;
-    const labelY = new Map();
-    let last = -Infinity;
+    const labelGap = 14;
 
-    chosen
-      .sort((a, b) => y[lastAxis](a[lastAxis]) - y[lastAxis](b[lastAxis]))
-      .forEach((d) => {
-        const currentY = y[lastAxis](d[lastAxis]);
-        last = Math.max(currentY, last + 14);
-        labelY.set(d.iso, last);
+    const labelPositions = chosen
+      .map((d) => ({
+        iso: d.iso,
+        targetY: y[lastAxis](d[lastAxis]),
+      }))
+      .sort((a, b) => a.targetY - b.targetY)
+      .map((d) => ({
+        iso: d.iso,
+        y: d.targetY,
+      }));
+
+    // Prevent overlapping labels by pushing them downward
+    for (let i = 1; i < labelPositions.length; i++) {
+      labelPositions[i].y = Math.max(
+        labelPositions[i].y,
+        labelPositions[i - 1].y + labelGap
+      );
+    }
+
+    // If the last labels exceed the chart, move the whole group upward
+    const lastPosition = labelPositions[labelPositions.length - 1];
+
+    if (lastPosition && lastPosition.y > plotHeight) {
+      const shift = lastPosition.y - plotHeight;
+
+      labelPositions.forEach((d) => {
+        d.y -= shift;
       });
+    }
+
+    // Prevent the first labels from going above the chart
+    const firstPosition = labelPositions[0];
+
+    if (firstPosition && firstPosition.y < 0) {
+      const shift = -firstPosition.y;
+
+      labelPositions.forEach((d) => {
+        d.y += shift;
+      });
+    }
+
+    const labelY = new Map(
+      labelPositions.map((d) => [d.iso, d.y])
+    );
     const label = (iso) => {
       const n = ctx.data.countries[iso].name;
       return n.length > 17 ? n.slice(0, 16) + "\u2026" : n;

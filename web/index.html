@@ -18,12 +18,12 @@
     </label>
 
 
-    <label class="control">Electricity use per person
+    <label class="control">Country group by electricity use per person in 2024
       <select id="group">
         <option value="all">All countries</option>
-        <option value="low">Low</option>
-        <option value="middle">Middle</option>
-        <option value="high">High</option>
+        <option value="low">Low use</option>
+        <option value="middle">Medium use</option>
+        <option value="high">High use</option>
       </select>
     </label>
 
@@ -39,7 +39,7 @@
 
   <main class="grid">
     <section class="panel">
-      <h2>Where grids are clean or dirty</h2>
+      <h2>Where did electricity grids decarbonise since 2015? (gCO₂e/kWh)</h2>
       <div id="map" class="chart"></div>
       
       <div id="map-legend" class="legend-container">
@@ -53,17 +53,20 @@
     </section>
     
     <section class="panel">
-      <h2>Electricity use and carbon intensity</h2>
+      <h2>Electricity use, carbon intensity and change since 2015</h2>
       <div id="scatter" class="chart"></div>
     </section>
     
     <section class="panel">
-      <h2>Country profiles</h2>
+      <h2>Electricity mix profiles by country</h2>
       <div id="parcoords" class="chart"></div>
+      <p class="chart-help">
+        Drag on an axis to filter countries. Click a line to compare its trend.
+      </p>
     </section>
     
     <section class="panel">
-      <h2>Carbon intensity over time</h2>
+      <h2>Carbon intensity trends: selected countries vs. global median</h2>
       <div id="line" class="chart"></div>
     </section>
   </main>
